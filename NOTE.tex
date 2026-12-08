@@ -1,0 +1,314 @@
+\documentclass[reqno]{amsart}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools,microtype}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\hypersetup{
+  pdftitle={A gap between EPPA and Aut-coherent EPPA numbers of graphs},
+  pdfauthor={Linh V. H. Le}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{certificate}[theorem]{Certificate}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Aut}{\operatorname{Aut}}
+\newcommand{\Sym}{\operatorname{Sym}}
+\newcommand{\Stab}{\operatorname{Stab}}
+\newcommand{\soc}{\operatorname{soc}}
+\newcommand{\eppa}{\operatorname{eppa}}
+\newcommand{\autCeppa}{\operatorname{autCeppa}}
+\newcommand{\HS}{\mathrm{HS}}
+\newcommand{\AGL}{\mathrm{AGL}}
+\newcommand{\GL}{\mathrm{GL}}
+\newcommand{\PSL}{\mathrm{PSL}}
+\newcommand{\PGL}{\mathrm{PGL}}
+\newcommand{\PSp}{\mathrm{PSp}}
+\newcommand{\SL}{\mathrm{SL}}
+\newcommand{\PGammaL}{\mathrm{P}\Gamma\mathrm{L}}
+\newcommand{\PSigmaL}{\mathrm{P}\Sigma\mathrm{L}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\F}{\mathbb{F}}
+
+\begin{document}
+
+\title{A gap between EPPA and \texorpdfstring{$\Aut$}{Aut}-coherent EPPA numbers of graphs}
+\author{Linh V. H. Le}
+\email{vhlinhle@gmail.com}
+
+\begin{abstract}
+We give a positive answer to Question~4.20 of Bradley-Williams, Cameron, Hubi\v{c}ka, and Kone\v{c}n\'y (\emph{J.\ Combin.\ Theory Ser.\ B} 170 (2025), 203--224): there exists a finite graph $G$ whose smallest $\Aut$-coherent EPPA-witness has strictly more vertices than its smallest EPPA-witness $\eppa(G)$. Specifically, for the $10$-vertex blow-up $G = C_5[\overline{K}_2]$ we prove that $\eppa(G) = 100 < \autCeppa(G)$, with the $100$-vertex Higman--Sims graph as the unique minimal EPPA-witness. Every automorphism of the Higman--Sims graph stabilizing an induced copy of $G$ and swapping every vertex with its twin has order $4$, obstructing any homomorphic extension $\Aut(G) \to \Aut(H)$ on $100$ vertices. As observed by Bradley-Williams et al., this also implies a positive answer to their Question~4.18. The finite group-theoretic classifications in degrees up to $100$ rely on the classification of primitive permutation groups of degree at most $100$ and are accompanied by standalone GAP/SageMath verification scripts.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+All graphs in this note are finite, simple, undirected, and loopless, and all subgraphs are induced. A \emph{partial automorphism} of a graph $G$ is an isomorphism $f \colon G[S] \to G[T]$ between two induced subgraphs of $G$. An \emph{EPPA-witness} for $G$ is a finite graph $H$ together with an induced embedding $\iota \colon G \hookrightarrow H$ such that every partial automorphism of $G$, transported along $\iota$, extends to an automorphism of $H$. The \emph{EPPA number} $\eppa(G)$ is the minimum number of vertices $|V(H)|$ of an EPPA-witness $H$ for $G$ (existence for all finite graphs was established by Hrushovski~\cite{H1992}).
+
+Following Bradley-Williams, Cameron, Hubi\v{c}ka, and Kone\v{c}n\'y~\cite[Section~4.3]{BCHK2025} (motivated by S\'agi~\cite{S2024}), an EPPA-witness $(H, \iota)$ for $G$ is \emph{$\Aut$-coherent} if, in addition, there exists an injective group homomorphism $\psi \colon \Aut(G) \to \Aut(H)$ such that $\psi(g)\circ \iota = \iota \circ g$ for all $g \in \Aut(G)$ (via the same embedding $\iota$). Write $\autCeppa(G)$ for the minimum number of vertices of an $\Aut$-coherent EPPA-witness for $G$. By the valuation-graph construction of Evans, Hubi\v{c}ka, Kone\v{c}n\'y, and Ne\v{s}et\v{r}il~\cite[Theorem~2.4]{BCHK2025}, every $n$-vertex graph $G$ admits an $\Aut$-coherent EPPA-witness on $n \cdot 2^{n-1}$ vertices, so $n \le \eppa(G) \le \autCeppa(G) \le n \cdot 2^{n-1}$. Question~4.20 of~\cite{BCHK2025} asks whether strict inequality $\eppa(G) < \autCeppa(G)$ can occur.
+
+Let $G := C_5[\overline{K}_2]$ be the $10$-vertex $4$-regular graph on $\Z_5 \times \Z_2$ in which $(i, s)$ and $(j, t)$ are adjacent if and only if $j - i \equiv \pm 1 \pmod{5}$. For each $i \in \Z_5$, the vertices $u_i := (i, 0)$ and $u_i' := (i, 1)$ are \emph{twins} (non-adjacent with identical neighbourhood). The automorphism group $\Aut(G) \cong C_2 \wr D_5$ has order $320$. Let $\tau_{\mathrm{all}} \in \Aut(G)$ denote the involution swapping $u_i$ and $u_i'$ for all $i \in \Z_5$.
+
+\begin{theorem}\label{thm:main}
+For $G = C_5[\overline{K}_2]$:
+\begin{enumerate}[label=(\alph*),leftmargin=*]
+\item $\eppa(G) = 100$, and the $100$-vertex Higman--Sims graph $\Gamma_{\HS}$ is the unique EPPA-witness for $G$ on $100$ vertices up to isomorphism;
+\item no graph on $100$ vertices is an $\Aut$-coherent EPPA-witness for $G$.
+\end{enumerate}
+Consequently, $\eppa(G) = 100 < \autCeppa(G)$, giving a positive answer to Question~4.20 (and hence also Question~4.18) of~\cite{BCHK2025}.
+\end{theorem}
+
+We record four elementary properties of $G = C_5[\overline{K}_2]$ (verified directly in Certificate~C0):
+\begin{enumerate}[label=(G\arabic*),leftmargin=*]
+\item Both $G$ and its complement $\overline{G}$ are connected.
+\item The twin vertices $u_0, u_0'$ are non-adjacent with common neighbourhood $N = \{u_1, u_1', u_4, u_4'\}$, an independent $4$-set; hence $\{u_0, u_0'\} \cup N$ induces $K_{2,4}$, every permutation of $N$ fixing $u_0, u_0'$ is a partial automorphism of $G$, and the stabilizer of the ordered pair $(u_0, u_0')$ in $\Aut(G)$ has order $320 / 10 = 32$.
+\item $\Aut(G)$ is not transitive on non-edges of $G$ ($5$ twin non-edges versus $20$ non-twin non-edges).
+\item Neither ``adjacent or equal'' nor ``non-adjacent or equal'' is an equivalence relation on $V(G)$.
+\end{enumerate}
+
+Throughout, permutation groups act on the left. An \emph{orbital} of $W \le \Sym(V)$ is a $W$-orbit on $V \times V$; for $x \in V$ and an orbital $O$, we write $O(x) := \{y \in V : (x, y) \in O\}$.
+
+\section{Orbital systems and structural lemmas}
+
+\begin{definition}
+A \emph{system} for $G$ is a tuple $(W, V, O_e, O_n, A)$ consisting of a transitive group $W \le \Sym(V)$, distinct self-paired non-diagonal orbitals $O_e \neq O_n$ of $W$, and a $10$-element subset $A \subseteq V$ such that $(A, O_e|_{A \times A}) \cong G$, every pair of distinct non-adjacent vertices of $A$ lies in $O_n$, and every partial automorphism of $(A, O_e|_{A \times A})$ extends to an element of $W$. The \emph{size} of the system is $|V|$.
+\end{definition}
+
+\begin{lemma}\label{lem:system}
+The EPPA number $\eppa(G)$ equals the minimum size of a system for $G$. If $H$ is an EPPA-witness for $G$ of order $|V(H)| = \eppa(G)$ via an embedding $\iota$ with image $A$, then $(\Aut(H), V(H), O_e, O_n, A)$ is a system, where $O_e$ and $O_n$ are the orbitals of $\Aut(H)$ containing the images of the edges and non-edges of $G$.
+\end{lemma}
+
+\begin{proof}
+Let $H$ be any EPPA-witness for $G$ with image $A$ and $W = \Aut(H)$. Any bijection between two edges of $G$ (in either order), between two non-edges of $G$, or between two singletons is a partial automorphism of $G$. Hence $A$ lies in a single $W$-orbit $\Omega$, all ordered edges of $A$ lie in one self-paired orbital $O_e$, and all ordered non-edges of $A$ lie in one self-paired orbital $O_n$. Since $W$ preserves $E(H)$, we have $O_e \neq O_n$, and restricting $W$ to $\Omega$ gives a system of size $|\Omega| \le |V(H)|$. Conversely, given a system $(W, V, O_e, O_n, A)$, the orbital graph $H := (V, O_e)$ induces $G$ on $A$ (since $O_n \cap O_e = \emptyset$) and $W \le \Aut(H)$ extends all partial automorphisms of $A$. Therefore $\eppa(G)$ is the minimum size of a system. When $|V(H)| = \eppa(G)$, minimality gives $|\Omega| = |V(H)|$, so $\Aut(H)$ is transitive and $(\Aut(H), V(H), O_e, O_n, A)$ is a system.
+\end{proof}
+
+For the remainder of Sections~2--4, fix a system $(W, V, O_e, O_n, A)$ of minimal size $m = \eppa(G)$.
+
+\begin{lemma}[Transversality]\label{lem:transv}
+Every block system $\mathcal{B} \neq \{V\}$ of $W$ meets $A$ in at most one point per block. Consequently, every non-trivial block system has at least $10$ blocks, each of size at most $m/10$, and no pair in $O_e$ or $O_n$ lies inside a single block of a non-trivial block system.
+\end{lemma}
+
+\begin{proof}
+Suppose a proper block $C \neq V$ contains two distinct vertices $a, a' \in A \cap C$. If $\{a, a'\}$ is an edge then $(a, a') \in O_e$, so every $O_e$-pair lies within a single block; by connectivity of $G$ (G1), $A \subseteq C$. If $\{a, a'\}$ is a non-edge, connectivity of $\overline{G}$ (G1) likewise forces $A \subseteq C$. Then $(W_C^C, C, O_e \cap C^2, O_n \cap C^2, A)$ is a system of size $|C| < m$: any element of $W$ mapping a pair in $C^2$ into $C^2$ fixes the block $C$, and any extension $w \in W$ of a partial automorphism with non-empty domain maps some point of $C$ into $C$, hence lies in $W_C$. This contradicts minimality.
+\end{proof}
+
+\begin{lemma}[Quotient collapse]\label{lem:collapse}
+For every non-trivial block system $\mathcal{B}$ of $W$ with projection $\pi \colon V \to \mathcal{B}$, we have $\pi(O_e) = \pi(O_n)$.
+\end{lemma}
+
+\begin{proof}
+Both $\pi(O_e)$ and $\pi(O_n)$ are self-paired orbitals of $W^{\mathcal{B}}$, and both are non-diagonal by Lemma~\ref{lem:transv}. If $\pi(O_e) \neq \pi(O_n)$, then $(W^{\mathcal{B}}, \mathcal{B}, \pi(O_e), \pi(O_n), \pi(A))$ would be a system of size $|\mathcal{B}| < m$ (as $\pi$ is injective on $A$ by Lemma~\ref{lem:transv} and partial-automorphism extensions descend to $W^{\mathcal{B}}$), contradicting minimality.
+\end{proof}
+
+\begin{lemma}[No twins]\label{lem:notwins}
+If $O_e(x) = O_e(y)$ for $x, y \in V$, then $x = y$.
+\end{lemma}
+
+\begin{proof}
+The relation $x \sim y \iff O_e(x) = O_e(y)$ is a $W$-invariant equivalence relation whose classes form a block system. No class contains an $O_e$-pair because $O_e$ is non-diagonal, so the block system is not $\{V\}$. If it were non-trivial with projection $\pi$, then for any $(x, y) \in O_e$ and $x' \sim x$, $y' \sim y$, self-pairedness gives $y \in O_e(x) = O_e(x')$, hence $x' \in O_e(y) = O_e(y')$, so $(x', y') \in O_e$. Thus $\pi^{-1}(\pi(O_e)) = O_e$, forcing $\pi(O_n) \neq \pi(O_e)$ since $O_n \cap O_e = \emptyset$, contradicting Lemma~\ref{lem:collapse}.
+\end{proof}
+
+\begin{lemma}[Divisibility]\label{lem:div}
+Let $\mathcal{B} \neq \{V\}$ be a block system of $W$ (possibly the partition into singletons), set $P := W^{\mathcal{B}}$, and let $x, y \in \mathcal{B}$ be the blocks containing the twin vertices $u_0, u_0' \in A$. Then $96 \mid |P_{x,y}|$ and $960 \mid |P|$.
+\end{lemma}
+
+\begin{proof}
+The setwise stabilizer $\Gamma := \Stab_W(A)$ maps onto $\Aut(G)$, so $\Gamma_{u_0, u_0'}$ maps onto a group of order $32$ by~(G2). By Lemma~\ref{lem:transv}, the action of any element of $\Gamma$ on $A$ is determined by its action on the $10$ blocks meeting $A$, so the image of $\Gamma_{u_0, u_0'}$ in $P_{x,y}$ still maps onto a group of order $32$. By~(G2), the partial automorphism fixing $u_0, u_0', u_4'$ and $3$-cycling $(u_1, u_1', u_4)$ extends to an element $w \in W$ whose image in $P_{x,y}$ permutes three blocks cyclically, so $3 \mid |P_{x,y}|$; hence $96 = \operatorname{lcm}(32, 3)$ divides $|P_{x,y}|$. Likewise, the image of $\Gamma$ in $P$ maps onto $\Aut(G)$ of order $320$ and $3 \mid |P|$, so $960 \mid |P|$.
+\end{proof}
+
+\begin{remark}\label{rem:filters}
+For the singleton partition ($P = W$), the proof of Lemma~\ref{lem:div} uses no minimality: in \emph{every} system $(W, V, O_e, O_n, A)$, we have $960 \mid |W|$, $96 \mid |W_{u, u'}|$ for a twin pair $(u, u') \in O_n$, $|O_e(x)| \ge 4$, and $|O_n(x)| \ge 5$ (each vertex of $G$ has $4$ neighbours and $5$ non-neighbours). These exact necessary conditions are the only filters used to skip orbital pairs in the computational certificates below.
+\end{remark}
+
+\section{The primitive case}
+
+The primitive case $10 \le m \le 100$ is settled by two exact finite group-theoretic certificates over GAP's library of primitive permutation groups of degree at most $100$ (Sims~\cite{S1970}, Dixon--Mortimer~\cite{DM1996}, Roney-Dougal~\cite{RD2005}, depending on CFSG via the O'Nan--Scott theorem).
+
+\begin{certificate}[C1: Higman--Sims graph]\label{cert:C1}
+Let $\Gamma_{\HS}$ be the Higman--Sims graph: the orbital graph of valency $22$ of $\mathrm{Prim}(100, 4) = \HS{:}2$. It is a strongly regular graph $\mathrm{SRG}(100, 22, 0, 6)$ with $|\Aut(\Gamma_{\HS})| = 88\,704\,000$, so $W := \Aut(\Gamma_{\HS}) = \mathrm{Prim}(100, 4)$; the valency-$22$ orbital graph of $\mathrm{Prim}(100, 3) = \HS$ is isomorphic to $\Gamma_{\HS}$. Exact computation verifies:
+\begin{enumerate}[label=(\alph*),leftmargin=*]
+\item $\Gamma_{\HS}$ contains $69\,300 = 88\,704\,000 / 1280$ induced copies of $G$ ($90$ through any fixed non-edge), forming a single $W$-orbit;
+\item for one (hence every) induced copy $A \cong G$, every partial automorphism of $\Gamma_{\HS}[A]$ extends to an element of $W$ (and indeed to an element of $\HS$);
+\item the pointwise stabilizer of $A$ in $W$ is $C_4$ (and $C_2$ in $\HS$), and all four elements of $\Stab_W(A)$ inducing the twin-swap involution $\tau_{\mathrm{all}}$ on $A$ have order $4$.
+\end{enumerate}
+\end{certificate}
+
+Note that $\tau_{\mathrm{all}}$ is intrinsic to $\Gamma_{\HS}[A]$ because each vertex of $G$ has a unique twin; hence by~(a) it suffices to verify~(c) on a single copy $A$.
+
+\begin{certificate}[C2: Primitive census for $10 \le m \le 100$]\label{cert:C2}
+Among all $907$ primitive permutation groups $W$ of degree $10 \le m \le 100$, $546$ fail $960 \mid |W|$ and $250$ more are $2$-transitive (having only one non-diagonal orbital). Testing all $308$ ordered pairs of distinct self-paired non-diagonal orbitals across the remaining $111$ groups ($105$ pairs passing the divisibility and valency filters of Remark~\ref{rem:filters}), induced copies of $G$ occur in $8$ groups, and a system $(W, V, O_e, O_n, A)$ exists \emph{only} for $m = 100$ and $W \in \{\HS, \HS{:}2\}$, with $O_e$ the orbital of valency $22$ (giving $\Gamma_{\HS}$).
+\end{certificate}
+
+\section{Exclusion of imprimitive systems}
+
+Assume for contradiction that a minimal system $(W, V, O_e, O_n, A)$ of size $m \le 100$ is imprimitive. Choose a block system $\mathcal{B}$ with maximal blocks: $r$ blocks of size $b$ with $rb = m$, so $P := W^{\mathcal{B}}$ is primitive of degree $r$. By Lemma~\ref{lem:transv}, $r \ge 10$, $2 \le b \le 10$, and $b \le \lfloor 100/r \rfloor$ (hence $r \le 50$). Let $\pi \colon V \to \mathcal{B}$ be the projection, $K := \ker(W \to P)$ the block kernel, and for each block $B \in \mathcal{B}$ let $L_B := W_B^B \le \Sym(B)$ be the transitive group induced on $B$.
+
+\subsection*{Step 1: Classification of the quotient $P$}
+By Lemma~\ref{lem:collapse}, $Q := \pi(O_e) = \pi(O_n)$ is a single self-paired non-diagonal orbital of $P$ containing all ordered pairs of distinct blocks meeting $A$. Hence $(\mathcal{B}, Q)$ contains a $10$-clique, and by Lemma~\ref{lem:div}, $96 \mid |P_{x,y}|$ for $(x,y) \in Q$ and $960 \mid |P|$.
+
+\begin{certificate}[C3: Admissible primitive quotients]\label{cert:C3}
+Among all $367$ primitive permutation groups $P$ of degree $10 \le r \le 50$, those admitting a self-paired non-diagonal orbital $Q$ such that $(\mathcal{B}, Q)$ has a $10$-clique, $96 \mid |P_{x,y}|$ for $(x,y) \in Q$, and $960 \mid |P|$ are precisely $A_r$ and $S_r$ ($10 \le r \le 50$) together with the $14$ groups:
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+\item $r = 15$: $A_8$; \quad $r = 16$: $\AGL(4,2)$; \quad $r = 21$: $\PSigmaL(3,4)$, $\PGammaL(3,4)$;
+\item $r = 22$: $M_{22}$, $M_{22}{:}2$; \quad $r = 23$: $M_{23}$; \quad $r = 24$: $M_{24}$;
+\item $r = 28$: $\PSp(6,2)$; \quad $r = 31$: $\PSL(5,2)$; \quad $r = 32$: $\AGL(5,2)$;
+\item $r = 36$: $\PSp(6,2)$; \quad $r = 40$: $\PGL(4,3)$; \quad $r = 50$: $\PGammaL(2,49)$.
+\end{itemize}
+Every survivor is $2$-transitive and therefore has a unique minimal normal subgroup $T := \soc(P)$.
+\end{certificate}
+
+\subsection*{Step 2: $K$ acts faithfully on every block}
+For distinct blocks $B_k \neq B_j$, let $N_k := K_{(B_k)}$ be the pointwise stabilizer of $B_k$ in $K$, and set $M_{kj} := N_k^{B_j} \trianglelefteq K^{B_j} \trianglelefteq L_j := W_{B_j}^{B_j}$. For $w \in W_{B_j}$ we have $w N_k w^{-1} = N_{w(k)}$, hence $M_{w(k), j} = w^{B_j} M_{kj} (w^{B_j})^{-1}$. Since $P_j$ is transitive on $\mathcal{B} \setminus \{B_j\}$, the family $\mathcal{M}_j := \{M_{kj} : k \neq j\}$ is a single $L_j$-conjugacy class of normal subgroups of $K^{B_j}$. The fibres of $k \mapsto M_{kj}$ form a $P_j$-invariant partition of $\mathcal{B} \setminus \{B_j\}$ into $t := |\mathcal{M}_j|$ parts, and the transitive permutation group of degree $t$ induced by $P_j$ on the parts coincides with the group induced by $L_j$ acting by conjugation on $\mathcal{M}_j$ (both equal the image of $W_{B_j}$).
+
+\begin{lemma}\label{lem:faithful}
+$K$ acts faithfully on every block $B \in \mathcal{B}$ (i.e., $N_k = 1$ for every $k$).
+\end{lemma}
+
+\begin{proof}
+\emph{Case $t = 1$.} Say $M_{kj} = M$ for all $k \neq j$, and let $x, y \in B_j$ lie in the same $M$-orbit. For each $k \neq j$ there exists $n \in N_k$ with $n(x) = y$; since $n$ preserves $O_e$ and fixes $B_k$ pointwise, $O_e(x) \cap B_k = O_e(y) \cap B_k$. Also $O_e(x) \cap B_j = \emptyset = O_e(y) \cap B_j$ by Lemma~\ref{lem:transv}. Hence $O_e(x) = O_e(y)$, forcing $x = y$ by Lemma~\ref{lem:notwins}. Thus $M = 1$, so $N_k$ fixes $B_j$ pointwise for every $j \neq k$, giving $N_k = 1$.
+
+\emph{Case $t > 1$ is impossible.} A transitive group $L \le S_b$ cannot possess a conjugacy class of $t \ge 2$ subgroups each normal in $K^B \trianglelefteq L$ when $b \in \{2, 3, 5\}$: for $b = 2$ there are no two conjugate subgroups; for $b = 3$, every normal subgroup of $K^B \in \{1, A_3, S_3\}$ is normal in $L$; for $b = 5$, $L \in \{C_5, D_5, F_{20}, A_5, S_5\}$ and every normal subgroup of a normal subgroup of $L$ is characteristic in it, hence normal in $L$. Thus $t > 1$ forces $b \in \{4, 6, 7, 8, 9, 10\}$ (hence $r \le 25$), and for $b = 4$ direct inspection (Certificate~C4) gives $t \in \{2, 3\}$. We check each survivor of Certificate~\ref{cert:C3} with $r \le 25$:
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+\item $P \ge A_r$: $P_j \ge A_{r-1}$ is primitive on $r - 1 \ge 9$ points, so $t = r - 1$ and the induced group contains $A_{r-1}$; as a quotient of $L \le S_b$, this requires $(r-1)!/2 \le b!$, forcing $r - 1 \le b \le 100/r$, i.e., $r = 10$ and $b \in \{9, 10\}$. Any transitive subgroup of $S_b$ ($b \in \{9, 10\}$) of order at least $9!/2$ contains $A_b$ (Certificate~C4; directly, imprimitive transitive subgroups of $S_{10}$ have order at most $|S_5 \wr S_2| = 28\,800 < 9!/2$, and primitive groups other than $A_{10}, S_{10}$ have order at most $1440$). Then $K^B \in \{1, A_b, S_b\}$ has at most $3$ normal subgroups, contradicting $t = r - 1 = 9$.
+\item $r = 15$, $P = A_8$ ($b \le 6$): $P_j \cong 2^3{:}\PSL(3,2)$ is perfect and transitive on $14$ points (Certificate~C4), so $t \mid 14$ and $t \neq 2$, giving $t \in \{7, 14\}$. Then $7$ divides the order of a quotient of $L \le S_6$, impossible.
+\item $r = 16$, $P = \AGL(4,2)$ ($b \le 6$): $P_j = \GL(4,2)$ is primitive on $15$ points, so $t = 15$ and $|\GL(4,2)| = 20\,160 > 6!$, impossible.
+\item $r = 21$ ($b = 4$): $t \in \{2, 3\}$ and $t \mid 20$ force $t = 2$, so $P_j$ has an index-$2$ subgroup intransitive on the $20$ points; however, for both $P = \PSigmaL(3,4)$ and $P = \PGammaL(3,4)$, $P_j$ has a unique index-$2$ subgroup and it acts transitively on the $20$ points (Certificate~C4).
+\item $r \in \{22, 23, 24\}$ ($b = 4$): $P_j$ is primitive on $r - 1$ points (Certificate~C4), forcing $t = r - 1 > 3$, impossible. \qedhere
+\end{itemize}
+\end{proof}
+
+\subsection*{Step 3: Centralizer of $K$}
+Set $C := C_W(K)$. We claim $C \not\le K$, and therefore $CK/K$ is a non-trivial normal subgroup of the $2$-transitive group $P$, hence $T \le CK/K$. If $K = 1$ this is trivial. Otherwise suppose $C \le K$. For any $w \in W_{(B)}$ (the pointwise stabilizer of a block $B$) and any $k \in K$, the element $w k w^{-1} \in K$ agrees with $k$ on $B$, so $w k w^{-1} = k$ by Lemma~\ref{lem:faithful}. Thus $W_{(B)} \le C \le K$, and $W_{(B)} \cap K = K_{(B)} = 1$. Hence $W_B$ acts faithfully on $B$: $W_B \cong L_B \le S_b$ and $P_B = W_B/K \cong L_B/K^B$, giving $|P_B| \le b!$. If $P \ge A_r$, then $(r-1)!/2 \le b!$ forces $r = 10$, $b \in \{9, 10\}$, and $L_B \ge A_b$ as above, so $L_B/K^B \in \{1, C_2, A_b, S_b\}$; this is isomorphic to $P_B \in \{A_9, S_9\}$ only when $b = 9$ and $K^B = 1$, contradicting $K \neq 1$. For the $14$ remaining groups of Certificate~\ref{cert:C3}, $|P_B| \ge 1344 > 720 \ge b!$, a contradiction.
+
+\subsection*{Step 4: Non-abelian simple socle $T$}
+Suppose $T = \soc(P)$ is non-abelian simple. Let $D := C \cap \pi_P^{-1}(T) \trianglelefteq W$, where $\pi_P \colon W \to P$ is the quotient map. Then $D \cap K = Z(K) \le Z(D)$ and $D / Z(K) \cong T$. Set $X := D^{(\infty)}$ (the last term of the derived series of $D$). Then $X$ is perfect, $X \trianglelefteq W$, $X Z(K) = D$, $Z := X \cap K \le Z(X)$, and $X/Z \cong T$. Because $X$ acts transitively on $\mathcal{B}$, every $X$-orbit on $V$ has size at least $r \ge 10$, and the $X$-orbits form a block system of $W$.
+
+\emph{Case 4a: $X$ is transitive on $V$.} Pick $v \in B \in \mathcal{B}$. Since $Z \le K$ fixes every block, $X_B$ is the full preimage of $T_B$ in $X$, and $[X_B : X_v] = b$. Because $X$ is a perfect central extension of $T$, it is a quotient $\phi \colon \widehat{T} \to X$ of the universal covering group $\widehat{T}$ of $T$. Letting $\widehat{R}$ be the preimage of $T_B$ in $\widehat{T}$ and $\widehat{U} := \phi^{-1}(X_v)$ (of index $b$ in $\widehat{R}$), the action of $X$ on $V$ is permutationally isomorphic to the action of $\widehat{T}$ on the cosets of $\widehat{U}$, and $W \le N_{\Sym(V)}(X)$.
+
+For $T = A_r$ with $r \ge 11$ (so $b \le \lfloor 100/r \rfloor \le 9 < r - 1$), the Schur multiplier is $M(A_r) = C_2$~\cite{W2009}, so $\widehat{R}$ is a central extension of $A_{r-1}$ by $C_2$. The image of $\widehat{U}$ in $A_{r-1}$ has index dividing $b < r - 1$; since $A_{r-1}$ is simple and has no proper subgroup of index less than $r - 1$, this image must equal $A_{r-1}$. Hence $\widehat{U}$ has index $2$ in $\widehat{R}$ and complements the centre, giving $\widehat{R} \cong C_2 \times A_{r-1}$. However, in the double cover $2.A_r$ ($r \ge 4$), the lifts of a product of two disjoint transpositions (which lies in $A_{r-1}$) have order $4$~\cite[Section~2.7.2]{W2009}, contradiction.
+
+The remaining $11$ pairs $(T, r)$ are disposed of by exact computation:
+
+\begin{certificate}[C5: Non-abelian simple covers]\label{cert:C5}
+For each pair $(T, r)$ in
+\begin{gather*}
+(A_{10}, 10),\ (A_8, 15),\ (\PSL(3,4), 21),\ (M_{22}, 22),\ (M_{23}, 23),\ (M_{24}, 24),\\
+(\PSp(6,2), 28),\ (\PSL(5,2), 31),\ (\PSp(6,2), 36),\ (\PSL(4,3), 40),\ (\PSL(2,49), 50),
+\end{gather*}
+with Schur multipliers $M(T) \cong 2, 2, 4^2 \times 3, 12, 1, 1, 2, 1, 2, 2, 2$~\cite{CCNPW1985}, we construct the universal cover $\widehat{T}$ explicitly as a permutation group (verified by order, perfectness, and simple central quotient), test every $2 \le b \le \lfloor 100/r \rfloor$ and every conjugacy class of index-$b$ subgroups $\widehat{U} \le \widehat{R}$ (including both $\Aut(T)$-fused classes of index-$r$ subgroups for $(A_8, 15)$, $(\PSL(3,4), 21)$, $(\PSL(5,2), 31)$, and $(\PSL(4,3), 40)$), form $X$ on the $rb$ cosets of $\widehat{U}$, and test every group $W$ with $X \le W \le N_{\Sym(rb)}(X)$. Exactly $29$ groups $W$ arise ($A_{10}$ on $90$ points [$5$ groups]; $\SL(3,4)$ on $63$ points [$4+4$]; $\PSp(6,2)$ on $56$ [$2$] and $72$ [$2$]; $\SL(4,3)$ on $80$ [$2+2$]; $\PSL(2,49)$ on $100$ [$8$]; for $(A_8, 15)$, $(M_{22}, 22)$, $(M_{23}, 23)$, $(M_{24}, 24)$, and $(\PSL(5,2), 31)$ no index-$b$ subgroup exists), and none admits a system.
+\end{certificate}
+
+\emph{Case 4b: $X$ is intransitive on $V$.} The $X$-orbits form a non-trivial block system of $W$, so by Lemma~\ref{lem:transv} there are at least $10$ of them, each of size at least $r \ge 10$. Since $m \le 100$, this forces $r = b = 10$, $m = 100$, $P \ge A_{10}$, and every $X$-orbit meets every block of $\mathcal{B}$ in a single point. Thus $X$ acts faithfully on each orbit just as on $\mathcal{B}$, so $Z = 1$ and $X \cong A_{10}$. Letting $I$ be the set of $10$ $X$-orbits, the map $v \mapsto (\pi(v), \text{orbit of } v)$ identifies $V$ with $\mathcal{B} \times I$ so that $W$ acts in product action via $w \mapsto (\overline{w}, \widehat{w}) \in \Sym(\mathcal{B}) \times \Sym(I)$, and $A$ is transversal to both partitions. Because $X = A_{10} \times 1 \le W$ is $2$-transitive on $\mathcal{B}$ and trivial on $I$, the $W$-orbit of any pair $((\beta, i), (\beta', j))$ with $\beta \neq \beta'$ and $i \neq j$ is
+\[
+  \bigl\{((\gamma, i'), (\gamma', j')) : \gamma \neq \gamma' \in \mathcal{B},\ (i', j') \in \widehat{W}(i, j)\bigr\},
+\]
+where $\widehat{W} := \{\widehat{w} : w \in W\} \le \Sym(I)$. Every pair of distinct points of $A$ has $\beta \neq \beta'$ and $i \neq j$, so $O_e$ and $O_n$ correspond to distinct $\widehat{W}$-orbitals $\Delta_e, \Delta_n$ on $I$. The bijection $a \mapsto i(a)$ from $A$ to $I$ is an isomorphism from $G$ onto the orbital graph $(I, \Delta_e)$, making $\widehat{W} \le \Aut(I, \Delta_e)$ transitive on its non-edges $\Delta_n$, contradicting~(G3).
+
+\subsection*{Step 5: Elementary abelian socle $T$}
+The only remaining quotients in Certificate~\ref{cert:C3} are $P = \AGL(n, 2)$ with $n \in \{4, 5\}$ and $r = 2^n$ (so $T \cong 2^n$ and $b \le 6$ for $n = 4$, $b \le 3$ for $n = 5$). Let $D := C \cap \pi_P^{-1}(T) \trianglelefteq W$; then $D \cap K = Z(K)$ and $DK/K = T$. Since $D$ acts transitively on $\mathcal{B}$, every $D$-orbit on $V$ has size at least $2^n \ge 16 > 10$, so $D$ is transitive on $V$ by Lemma~\ref{lem:transv} (otherwise there would be at least $10$ orbits and $m \ge 160$). Because $K$ centralizes the transitive group $D$, $K$ acts semiregularly on $V$, giving $|K| \le b$. On the other hand, $|D| = |Z(K)| \cdot 2^n \ge |V| = 2^n b$, forcing $K = Z(K)$ of order $b$ and $D$ regular on $V$. Hence $W = D : W_v$ with $W_v \cong W_B / K = P_B = \GL(n, 2)$ acting faithfully on $D$ by conjugation. Identifying $V$ with $D$, $W$ is the affine group $D : Y$ acting on $D$ ($D$ by left multiplication, $Y \le \Aut(D)$ by automorphisms) with $Y \cong \GL(n, 2)$.
+
+\begin{certificate}[C6: Affine imprimitive candidates]\label{cert:C6}
+For $n = 4$, $b \in \{2, 3, 4, 5, 6\}$ and $n = 5$, $b \in \{2, 3\}$, testing every group $D$ of order $2^n b$ in GAP's SmallGroups library and every $\Aut(D)$-conjugacy class of subgroups $Y \le \Aut(D)$ isomorphic to $\GL(n, 2)$ yields exactly $10$ groups $W = D : Y$ ($|D| \in \{32, 48, 64, 64, 64, 80, 96, 96\}$ for $n = 4$; $|D| \in \{64, 96\}$ for $n = 5$), and none admits a system.
+\end{certificate}
+
+This completes the proof that no minimal system of size $m \le 100$ is imprimitive.
+
+\section{Proof of Theorem~\ref{thm:main}}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+(a) By Certificate~\ref{cert:C1}(a)--(b) and Lemma~\ref{lem:system}, $\Gamma_{\HS}$ is an EPPA-witness for $G$ on $100$ vertices, so $\eppa(G) \le 100$. Let $(W, V, O_e, O_n, A)$ be any system of minimal size $m = \eppa(G) \le 100$. By Section~4, $W$ must be primitive, and by Certificate~\ref{cert:C2} we have $m = 100$ and $(V, O_e) \cong \Gamma_{\HS}$. Thus $\eppa(G) = 100$, and by Lemma~\ref{lem:system} every EPPA-witness $H$ on $100$ vertices satisfies $H \cong (V(H), O_e) \cong \Gamma_{\HS}$.
+
+(b) Suppose for contradiction that $H$ is an $\Aut$-coherent EPPA-witness for $G$ on $100$ vertices via an embedding $\iota$ with image $A = \iota(V(G))$, witnessed by a homomorphism $\psi \colon \Aut(G) \to \Aut(H)$ satisfying $\psi(g) \circ \iota = \iota \circ g$ for all $g \in \Aut(G)$. By part~(a), $H \cong \Gamma_{\HS}$ and $A$ induces $G$ in $H$. Then $g := \psi(\tau_{\mathrm{all}}) \in \Aut(H)$ stabilizes $A$, induces the twin-swap map $\tau_{\mathrm{all}}$ on $A$, and satisfies $g^2 = \psi(\tau_{\mathrm{all}}^2) = 1$ (injectivity of $\psi$ is not even needed). This contradicts Certificate~\ref{cert:C1}(c), which shows that every such automorphism of $\Gamma_{\HS}$ has order $4$.
+
+Finally, by Theorem~2.4 of~\cite{BCHK2025}, $G$ admits an $\Aut$-coherent EPPA-witness on $10 \cdot 2^9 = 5120$ vertices, so $\autCeppa(G)$ is finite and satisfies $\autCeppa(G) \ge 101 > 100 = \eppa(G)$.
+\end{proof}
+
+\section{Computational certificates and dependencies}
+
+All certificates C0--C6 are exact finite computations in GAP~4 (invoked via SageMath `libgap`), using the GAP libraries \texttt{primgrp}, \texttt{transgrp}, \texttt{SmallGrp}, and \texttt{AtlasRep}. They are reproduced from scratch with zero caching by the standalone scripts \texttt{verify\_alt.py} and \texttt{verify\_alt\_sage.py} (158 independent tasks, runtime approximately 30--45 seconds on 6 cores).
+
+\subsection*{Universal covers in Certificate~\ref{cert:C5}}
+Every universal covering group $\widehat{T}$ is built explicitly as a permutation group and re-certified by checking its order $|\widehat{T}| = |M(T)|\cdot |T|$, perfectness, and simple central quotient $\widehat{T}/Z(\widehat{T}) \cong T$: \texttt{AtlasRep} standard permutation representations for $2.A_8$, $12.M_{22}$, and $2.\PSp(6,2)$; $\SL(4,3)$ and $\SL(2,49)$ acting on non-zero vectors; $M_{23}$, $M_{24}$, and $\PSL(5,2)$ directly (trivial Schur multiplier); $2.A_{10}$ on $2400$ points from Schur's presentation of $2.S_{10}$ on the cosets of odd-order lifts of $\PGammaL(2,8) \le A_9$, restricted to the derived subgroup; and $(4^2 \times 3).\PSL(3,4)$ on $511$ points as the derived subgroup of the diagonal subgroup of $4_1.\PSL(3,4) \times 4_1.\PSL(3,4) \times 3.\PSL(3,4)$ twisted by an outer automorphism of order $3$ of $\PSL(3,4)$.
+
+\subsection*{Exact system test}
+Given a transitive group $W$ on $m$ points and an ordered pair $(O_e, O_n)$ of distinct self-paired non-diagonal orbitals passing Remark~\ref{rem:filters}, we fix $1 \in V$ and a representative $y_0 \in O_n(1)$ as the twin pair $(u_0, u_0')$ and enumerate by exhaustive backtracking all $10$-sets $A$ inducing $G$ in $O_e$ with all non-edges in $O_n$ (every candidate is $W$-equivalent to such a set by transitivity on $O_n$). For one representative $A$ per $\Stab_W(\{1, y_0\})$-orbit, we test EPPA exactly: for each $k$ and each $\Gamma := \Stab_W(A)$-orbit representative $S$ of $k$-subsets of $A$, grouped by isomorphism type of $G[S]$ with a canonically ordered reference tuple $t_0$ per type, we check (i) that $\Stab_W(S_0)$ induces $\Aut(G[S_0])$ on the reference set $S_0$, and (ii) that the canonically ordered tuple of $S$ lies in the $W$-orbit of $t_0$. Together (i) and (ii) are necessary and sufficient for every partial automorphism $f \colon G[S] \to G[T]$ to extend to $W$.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}lp{11.5cm}l@{}}
+\toprule
+Cert. & Scope & Result \\
+\midrule
+C0 & Elementary properties (G1)--(G4) of $G = C_5[\overline{K}_2]$ & Pass \\
+C1 & $\Gamma_{\HS}$: $69\,300$ copies of $G$ ($1$ orbit), EPPA holds, all lifts of $\tau_{\mathrm{all}}$ have order $4$ & Pass \\
+C2 & $907$ primitive groups ($10 \le m \le 100$): systems only in $\HS$ and $\HS{:}2$ ($m = 100$) & Pass \\
+C3 & $367$ primitive groups ($10 \le r \le 50$): survivors are $A_r$, $S_r$, and $14$ listed groups & Pass \\
+C4 & Auxiliary facts for Lemma~\ref{lem:faithful} (degrees $4, 9, 10$ and $P_j$ actions for $r = 15, 21$--$24$) & Pass \\
+C5 & Universal covers of $11$ non-abelian socles: $29$ candidate groups on $56$--$100$ points, $0$ systems & Pass \\
+C6 & Affine candidates $W = D{:}Y$ for $\AGL(n,2)$ ($n \in \{4,5\}$): $10$ groups, $0$ systems & Pass \\
+\bottomrule
+\end{tabular}
+\caption{Summary of exact GAP/SageMath computational certificates.}
+\end{table}
+
+\section*{Verification and Acknowledgments}
+All finite group-theoretic certificates C0--C6 are independently verified from scratch by the accompanying GAP/SageMath scripts at \url{https://github.com/linh-math-proofs/bradleywilliams-cameron-hubicka-konecny-2311-07995-q420}. AI tools alongside formal and computational checks were used in working out and verifying the results in this note.
+
+\begin{thebibliography}{10}
+
+\bibitem{BCHK2025}
+D.~Bradley-Williams, P.~J.~Cameron, J.~Hubi\v{c}ka, and M.~Kone\v{c}n\'y,
+\emph{EPPA numbers of graphs},
+J.\ Combin.\ Theory Ser.\ B \textbf{170} (2025), 203--224.
+
+\bibitem{CCNPW1985}
+J.~H.~Conway, R.~T.~Curtis, S.~P.~Norton, R.~A.~Parker, and R.~A.~Wilson,
+\emph{ATLAS of Finite Groups},
+Oxford University Press, 1985.
+
+\bibitem{DM1996}
+J.~D.~Dixon and B.~Mortimer,
+\emph{Permutation Groups},
+Graduate Texts in Mathematics, vol.~163, Springer-Verlag, New York, 1996.
+
+\bibitem{H1992}
+E.~Hrushovski,
+\emph{Extending partial isomorphisms of graphs},
+Combinatorica \textbf{12} (1992), no.~4, 411--416.
+
+\bibitem{RD2005}
+C.~M.~Roney-Dougal,
+\emph{The primitive permutation groups of degree less than $2500$},
+J.\ Algebra \textbf{292} (2005), no.~1, 154--183.
+
+\bibitem{S2024}
+G.~S\'agi,
+\emph{On Hrushovski's theorem},
+Arch.\ Math.\ Logic \textbf{63} (2024), 451--462.
+
+\bibitem{S1970}
+C.~C.~Sims,
+\emph{Computational methods in the study of permutation groups},
+in: \emph{Computational Problems in Abstract Algebra} (J.~Leech, ed.), Pergamon Press, 1970, pp.~169--183.
+
+\bibitem{W2009}
+R.~A.~Wilson,
+\emph{The Finite Simple Groups},
+Graduate Texts in Mathematics, vol.~251, Springer-Verlag, London, 2009.
+
+\end{thebibliography}
+
+\end{document}
