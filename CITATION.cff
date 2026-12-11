@@ -1,12 +1,13 @@
 cff-version: 1.2.0
 message: "If you use this work or its formalization, please cite it as below."
 title: "A gap between EPPA and Aut-coherent EPPA numbers of graphs"
+version: "1.0.0"
 type: software
 authors:
   - given-names: "Linh V. H."
     family-names: "Le"
     orcid: "https://orcid.org/0009-0009-4743-5806"
-abstract: "We give a positive answer to Question 4.20 of Bradley-Williams, Cameron, Hubička, and Konečn\\'y (*J.\\ Combin.\\ Theory Ser.\\ B* 170 (2025), 203–224): there exists a finite graph G whose smallest -coherent EPPA-witness has strictly more vertices than its smallest EPPA-witness (G). Specifically, for the 10-vertex blow-up G = C_5[K_2] we prove that (G) = 100 < (G), with the 100-vertex Higman–Sims graph as the unique minimal EPPA-witness. Every automorphism of the Higman–Sims graph stabilizing an induced copy of G and swapping every vertex with its twin has order 4, obstructing any homomorphic extension (G) → (H) on 100 vertices. As observed by Bradley-Williams et al., this also implies a positive answer to their Question 4.18. The finite group-theoretic classifications in degrees up to 100 rely on the classification of primitive permutation groups of degree at most 100 and are accompanied by standalone GAP/SageMath verification scripts."
+abstract: "We give a positive answer to Question 4.20 of Bradley-Williams, Cameron, Hubička, and Konečn\\'y (J.\\ Combin.\\ Theory Ser.\\ B 170 (2025), 203–224): there exists a finite graph G whose smallest -coherent EPPA-witness has strictly more vertices than its smallest EPPA-witness (G). Specifically, for the 10-vertex blow-up G = C_5[K_2] we prove that (G) = 100 < (G), with the 100-vertex Higman–Sims graph as the unique minimal EPPA-witness. Every automorphism of the Higman–Sims graph stabilizing an induced copy of G and swapping every vertex with its twin has order 4, obstructing any homomorphic extension (G) → (H) on 100 vertices. As observed by Bradley-Williams et al., this also implies a positive answer to their Question 4.18. The finite group-theoretic classifications in degrees up to 100 rely on the classification of primitive permutation groups of degree at most 100 and are accompanied by standalone GAP/SageMath verification scripts."
 license: "Apache-2.0"
 repository-code: "https://github.com/linh-math-proofs/bradleywilliams-cameron-hubicka-konecny-2311-07995-q420"
 date-released: "2026-12-11"
@@ -14,7 +15,17 @@ keywords:
   - "mathematics"
 references:
   - type: article
-    title: "Source problem arXiv:2311.07995"
+    title: "EPPA numbers of graphs"
+    authors:
+      - given-names: "David"
+        family-names: "Bradley-Williams"
+      - given-names: "Peter J."
+        family-names: "Cameron"
+      - given-names: "Jan"
+        family-names: "Hubička"
+      - given-names: "Matěj"
+        family-names: "Konečný"
+    year: 2023
     identifiers:
       - type: other
         value: "arXiv:2311.07995"
